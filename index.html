@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pro Vocal & Tilawat Studio</title>
+<!-- Lightweight MP3 Encoder Library -->
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <style>
   :root {
     --bg: #0b0e14;
@@ -13,6 +15,7 @@
     --green: #00e676;
     --red: #ff3d57;
     --amber: #ffab00;
+    --purple: #b388ff;
     --text: #eef2f8;
     --muted: #8a96ad;
   }
@@ -70,12 +73,21 @@
   .btn-rec { background: #262e3d; color: var(--text); }
   .btn-rec:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-rec.recording { background: var(--red); color: #fff; animation: pulse 1.2s infinite; }
-  .btn-dl {
-    background: #1e293b; color: var(--accent); border: 1px solid var(--accent);
-    display: none; text-decoration: none; padding: 10px 15px; border-radius: 8px;
-    font-size: 13px; font-weight: 700;
+
+  /* Export Buttons */
+  .export-bar {
+    display: none; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: #0d131d; padding: 10px 12px; border-radius: 10px; border: 1px solid #1e2a3d;
   }
-  .btn-dl.show { display: inline-flex; }
+  .export-bar.show { display: flex; }
+  .btn-dl {
+    text-decoration: none; padding: 9px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-mp3 { background: var(--purple); color: #120724; }
+  .btn-wav { background: #1e293b; color: var(--accent); border: 1px solid var(--accent); }
+  .file-info { font-size: 12px; color: var(--muted); margin-left: auto; }
+
   @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.65;} }
 
   .timer { font-family: monospace; font-size: 18px; font-weight: 700; color: var(--amber); padding: 0 6px; }
@@ -144,7 +156,6 @@
 
   .band-val { font-size: 12px; font-weight: 700; color: var(--amber); }
 
-  /* Slider + Plus/Minus Controls */
   .step-controls {
     width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px;
   }
@@ -164,7 +175,6 @@
     .band input[type="range"] { width: 100%; accent-color: var(--accent); }
   }
 
-  /* Modules Grid */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 14px; }
   .module {
     background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
@@ -174,22 +184,14 @@
   .slider-row { margin-bottom: 10px; }
   .slider-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #cbd5e1; }
   input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-
-  .guide-box {
-    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 14px; font-size: 12.5px; color: var(--muted);
-  }
-  .guide-box h3 { color: var(--text); font-size: 14px; margin-bottom: 6px; }
-  .guide-box ul { padding-left: 18px; }
-  .guide-box li { margin-bottom: 4px; }
 </style>
 </head>
 <body>
 
 <header>
-  <span class="badge">MIC SELECTOR + PRECISION +/- EQ</span>
+  <span class="badge">MIC ON/OFF + DIRECT MP3 & WAV EXPORT</span>
   <h1>Vocal & Tilawat Studio</h1>
-  <p>Choose your exact microphone (even with Bluetooth ON), fine-tune every frequency with + / - buttons, and record clean WAV audio.</p>
+  <p>Select your microphone, fine-tune frequencies with +/- controls, toggle Mic ON/OFF anytime, and export compact MP3 or lossless WAV.</p>
 </header>
 
 <div class="container">
@@ -199,16 +201,15 @@
     <div class="mic-select-row">
       <label for="micSelect">Select Mic:</label>
       <select id="micSelect">
-        <option value="">-- Click "1. Start / Load Mics" first --</option>
+        <option value="">-- Tap "Start Mic" to load microphones --</option>
       </select>
-      <button type="button" class="btn-refresh" onclick="loadMicDevices()" title="Refresh Mic List">Refresh List</button>
+      <button type="button" class="btn-refresh" onclick="loadMicDevices()">Refresh</button>
     </div>
 
     <div class="controls-row">
       <div class="btn-group">
-        <button id="micBtn" class="btn-mic">1. Start Mic</button>
-        <button id="recBtn" class="btn-rec" disabled>2. Record</button>
-        <a id="dlBtn" class="btn-dl" download="tilawat_recording.wav">Download WAV</a>
+        <button id="micBtn" class="btn-mic">Start Mic</button>
+        <button id="recBtn" class="btn-rec" disabled>Record</button>
         <span id="timer" class="timer">00:00</span>
       </div>
 
@@ -223,12 +224,19 @@
         </label>
       </div>
     </div>
+
+    <!-- Export Bar (MP3 + WAV) -->
+    <div id="exportBar" class="export-bar">
+      <a id="mp3Btn" class="btn-dl btn-mp3" download="tilawat_recording.mp3">Download MP3 (Small Size)</a>
+      <a id="wavBtn" class="btn-dl btn-wav" download="tilawat_recording.wav">Download WAV (HQ)</a>
+      <span id="fileInfo" class="file-info"></span>
+    </div>
   </div>
 
   <div class="vis-box">
     <canvas id="spectrum"></canvas>
     <div class="status-bar">
-      <span id="statusText">Status: Tap "1. Start Mic" to grant permission & list all microphones</span>
+      <span id="statusText">Status: Mic is OFF. Tap "Start Mic" to begin.</span>
       <span id="dbText">Peak: -∞ dB</span>
     </div>
   </div>
@@ -317,15 +325,6 @@
 
   </div>
 
-  <div class="guide-box">
-    <h3>Bluetooth ON Hote Hue Phone Mic Kaise Chunein?</h3>
-    <ul>
-      <li>Pehle <strong>1. Start Mic</strong> par tap karein taake browser saare microphones ke naam padh sake.</li>
-      <li>Upar <strong>Select Mic</strong> dropdown kholein—wahan aapko <em>Speakerphone / Built-in Mic (Bottom)</em>, <em>Wired Headset</em>, aur <em>Bluetooth</em> alag-alag dikhenge.</li>
-      <li>Bluetooth ke bajaye <strong>Built-in Mic</strong> ya <strong>Wired Mic</strong> select karte hi recording turant us mic par switch ho jayegi aur awaz dabegi nahi.</li>
-    </ul>
-  </div>
-
 </div>
 
 <script>
@@ -337,9 +336,10 @@ let eqFilters = [];
 let bandEnabled = new Array(10).fill(true);
 let bandGains = new Array(10).fill(0);
 
-let isRecording = false, recordedBuffers = [], scriptProcessor, recStartTime, timerInterval;
+let isMicOn = false;
+let isRecording = false, recordedBuffers = [], scriptProcessor, recStartTime, timerInterval, animFrameId;
 
-// Build 10-Band EQ with + and - buttons
+// Build 10-Band EQ
 const eqContainer = document.getElementById('eqBandsContainer');
 FREQS.forEach((freq, i) => {
   const div = document.createElement('div');
@@ -395,7 +395,6 @@ async function loadMicDevices() {
       const opt = document.createElement('option');
       opt.value = device.deviceId;
       let label = device.label || `Microphone ${index + 1}`;
-      // Add helpful hint if label is generic
       if (label.toLowerCase().includes('speakerphone') || label.toLowerCase().includes('default')) {
         label += ' (Phone Mic)';
       }
@@ -407,7 +406,7 @@ async function loadMicDevices() {
       select.value = currentVal;
     }
   } catch (e) {
-    console.error('Device list error:', e);
+    console.error(e);
   }
 }
 
@@ -493,6 +492,37 @@ document.getElementById('compRatio').addEventListener('input', e => {
   updateRouting();
 });
 
+// Turn Mic OFF completely
+function stopMic() {
+  if (isRecording) {
+    document.getElementById('recBtn').click(); // Finish recording cleanly first
+  }
+  if (micStream) {
+    micStream.getTracks().forEach(t => t.stop());
+    micStream = null;
+  }
+  if (sourceNode) {
+    sourceNode.disconnect();
+    sourceNode = null;
+  }
+  if (animFrameId) {
+    cancelAnimationFrame(animFrameId);
+    animFrameId = null;
+  }
+  const canvas = document.getElementById('spectrum');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#080a0f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  isMicOn = false;
+  const micBtn = document.getElementById('micBtn');
+  micBtn.textContent = 'Start Mic';
+  micBtn.classList.remove('active');
+  document.getElementById('recBtn').disabled = true;
+  document.getElementById('statusText').textContent = 'Status: Mic is OFF.';
+  document.getElementById('dbText').textContent = 'Peak: -∞ dB';
+}
+
 async function startSelectedMic(selectedDeviceId = '') {
   try {
     if (micStream) {
@@ -525,7 +555,6 @@ async function startSelectedMic(selectedDeviceId = '') {
 
     micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
 
-    // Populate dropdown with real device labels now that permission is granted
     await loadMicDevices();
     const activeTrack = micStream.getAudioTracks()[0];
     const activeSettings = activeTrack.getSettings();
@@ -575,15 +604,15 @@ async function startSelectedMic(selectedDeviceId = '') {
         const input = e.inputBuffer.getChannelData(0);
         recordedBuffers.push(new Float32Array(input));
       };
-
-      drawSpectrum();
     }
 
     sourceNode.connect(preGainNode);
     updateRouting();
+    if (!animFrameId) drawSpectrum();
 
+    isMicOn = true;
     const micBtn = document.getElementById('micBtn');
-    micBtn.textContent = 'Mic Active';
+    micBtn.textContent = 'Stop Mic (OFF)';
     micBtn.classList.add('active');
     document.getElementById('recBtn').disabled = false;
     document.getElementById('statusText').textContent = `Active: ${activeTrack.label || 'Mic'} (${audioCtx.sampleRate} Hz)`;
@@ -593,33 +622,37 @@ async function startSelectedMic(selectedDeviceId = '') {
   }
 }
 
+// Toggle Mic ON / OFF
 document.getElementById('micBtn').addEventListener('click', () => {
-  const chosenId = document.getElementById('micSelect').value;
-  startSelectedMic(chosenId);
+  if (isMicOn) {
+    stopMic();
+  } else {
+    const chosenId = document.getElementById('micSelect').value;
+    startSelectedMic(chosenId);
+  }
 });
 
-// Immediately switch mic when user changes dropdown
 document.getElementById('micSelect').addEventListener('change', (e) => {
-  if (e.target.value) {
+  if (e.target.value && isMicOn) {
     startSelectedMic(e.target.value);
   }
 });
 
-// Auto-update list if Bluetooth or wired mic is plugged/unplugged
 if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
   navigator.mediaDevices.addEventListener('devicechange', loadMicDevices);
 }
 
+// Record & Render MP3 + WAV
 document.getElementById('recBtn').addEventListener('click', () => {
   const recBtn = document.getElementById('recBtn');
-  const dlBtn = document.getElementById('dlBtn');
+  const exportBar = document.getElementById('exportBar');
 
   if (!isRecording) {
     recordedBuffers = [];
     isRecording = true;
     recBtn.textContent = 'Stop Recording';
     recBtn.classList.add('recording');
-    dlBtn.classList.remove('show');
+    exportBar.classList.remove('show');
     recStartTime = Date.now();
     timerInterval = setInterval(() => {
       const sec = Math.floor((Date.now() - recStartTime) / 1000);
@@ -630,14 +663,38 @@ document.getElementById('recBtn').addEventListener('click', () => {
   } else {
     isRecording = false;
     clearInterval(timerInterval);
-    recBtn.textContent = '2. Record';
+    recBtn.textContent = 'Record';
     recBtn.classList.remove('recording');
+    document.getElementById('statusText').textContent = 'Status: Rendering MP3 & WAV...';
 
-    const wavBlob = exportWAV(recordedBuffers, audioCtx.sampleRate);
-    dlBtn.href = URL.createObjectURL(wavBlob);
-    dlBtn.download = `Tilawat_Studio_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.wav`;
-    dlBtn.classList.add('show');
-    document.getElementById('statusText').textContent = 'Status: Clean WAV ready to download!';
+    setTimeout(() => {
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      const samples = mergeBuffers(recordedBuffers);
+
+      // 1. Export WAV
+      const wavBlob = exportWAV(samples, audioCtx.sampleRate);
+      const wavBtn = document.getElementById('wavBtn');
+      wavBtn.href = URL.createObjectURL(wavBlob);
+      wavBtn.download = `Tilawat_${stamp}.wav`;
+
+      // 2. Export Compact MP3 (128 kbps)
+      const mp3Btn = document.getElementById('mp3Btn');
+      let sizeSummary = `WAV: ${(wavBlob.size / (1024 * 1024)).toFixed(2)} MB`;
+
+      if (window.lamejs) {
+        const mp3Blob = exportMP3(samples, audioCtx.sampleRate, 128);
+        mp3Btn.href = URL.createObjectURL(mp3Blob);
+        mp3Btn.download = `Tilawat_${stamp}.mp3`;
+        mp3Btn.style.display = 'inline-flex';
+        sizeSummary = `MP3: ${(mp3Blob.size / (1024 * 1024)).toFixed(2)} MB | ${sizeSummary}`;
+      } else {
+        mp3Btn.style.display = 'none';
+      }
+
+      document.getElementById('fileInfo').textContent = sizeSummary;
+      exportBar.classList.add('show');
+      document.getElementById('statusText').textContent = 'Status: MP3 & WAV ready to download!';
+    }, 60);
   }
 });
 
@@ -647,7 +704,8 @@ function drawSpectrum() {
   const data = new Uint8Array(analyser.frequencyBinCount);
 
   function render() {
-    requestAnimationFrame(render);
+    if (!isMicOn) return;
+    animFrameId = requestAnimationFrame(render);
     analyser.getByteFrequencyData(data);
     ctx.fillStyle = '#080a0f';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -669,12 +727,18 @@ function drawSpectrum() {
   render();
 }
 
-function exportWAV(buffers, sampleRate) {
+function mergeBuffers(buffers) {
   const totalLen = buffers.reduce((acc, b) => acc + b.length, 0);
-  const samples = new Float32Array(totalLen);
+  const result = new Float32Array(totalLen);
   let offset = 0;
-  for (const b of buffers) { samples.set(b, offset); offset += b.length; }
+  for (const b of buffers) {
+    result.set(b, offset);
+    offset += b.length;
+  }
+  return result;
+}
 
+function exportWAV(samples, sampleRate) {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
   const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
@@ -699,6 +763,27 @@ function exportWAV(buffers, sampleRate) {
     view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
   }
   return new Blob([view], { type: 'audio/wav' });
+}
+
+function exportMP3(samples, sampleRate, kbps = 128) {
+  const mp3encoder = new lamejs.Mp3Encoder(1, sampleRate, kbps);
+  const int16Samples = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    int16Samples[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+
+  const mp3Data = [];
+  const blockSize = 1152;
+  for (let i = 0; i < int16Samples.length; i += blockSize) {
+    const chunk = int16Samples.subarray(i, i + blockSize);
+    const mp3buf = mp3encoder.encodeBuffer(chunk);
+    if (mp3buf.length > 0) mp3Data.push(mp3buf);
+  }
+  const endBuf = mp3encoder.flush();
+  if (endBuf.length > 0) mp3Data.push(endBuf);
+
+  return new Blob(mp3Data, { type: 'audio/mp3' });
 }
 </script>
 </body>
