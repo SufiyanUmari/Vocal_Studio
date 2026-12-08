@@ -3,14 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pro Vocal & Frequency Studio</title>
+<title>Pro Vocal & Tilawat Studio</title>
 <style>
   :root {
     --bg: #0b0e14;
     --card: #141923;
     --card-border: #232b3a;
     --accent: #00e5ff;
-    --accent-glow: rgba(0, 229, 255, 0.25);
     --green: #00e676;
     --red: #ff3d57;
     --amber: #ffab00;
@@ -20,127 +19,167 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px; }
 
-  /* Navbar & Hero */
   header {
     background: linear-gradient(180deg, #121824 0%, var(--bg) 100%);
     border-bottom: 1px solid var(--card-border);
-    padding: 20px 16px;
+    padding: 18px 16px;
     text-align: center;
   }
   .badge {
-    display: inline-block; background: rgba(0, 229, 255, 0.12); color: var(--accent);
-    border: 1px solid rgba(0, 229, 255, 0.3); font-size: 11px; font-weight: 700;
-    padding: 4px 12px; border-radius: 20px; letter-spacing: 1px; margin-bottom: 8px;
+    display: inline-block; background: rgba(0, 230, 118, 0.12); color: var(--green);
+    border: 1px solid rgba(0, 230, 118, 0.35); font-size: 11px; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px; letter-spacing: 0.8px; margin-bottom: 6px;
   }
-  header h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
-  header p { color: var(--muted); font-size: 13px; max-width: 540px; margin: 6px auto 0; }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  header p { color: var(--muted); font-size: 12.5px; max-width: 560px; margin: 4px auto 0; }
 
-  .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+  .container { max-width: 980px; margin: 16px auto; padding: 0 12px; }
 
-  /* Transport & Master Bar */
+  /* Mic Selection & Transport Bar */
   .transport {
     background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-    justify-content: space-between; margin-bottom: 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .mic-select-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: #0d1118; padding: 10px; border-radius: 10px; border: 1px solid #1e2636;
+  }
+  .mic-select-row label { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  select {
+    flex: 1; min-width: 180px; background: #18202c; color: var(--text);
+    border: 1px solid #2e3a4e; border-radius: 8px; padding: 8px 10px;
+    font-size: 13px; outline: none;
+  }
+  .btn-refresh {
+    background: #1e293b; color: var(--text); border: 1px solid #334155;
+    padding: 8px 12px; font-size: 12px; border-radius: 8px;
+  }
+
+  .controls-row {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
   }
   .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   button {
-    border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700;
+    border: none; border-radius: 8px; padding: 10px 15px; font-weight: 700;
     font-size: 13px; cursor: pointer; transition: 0.2s; display: inline-flex;
-    align-items: center; gap: 6px;
+    align-items: center; justify-content: center; gap: 6px;
   }
   .btn-mic { background: var(--accent); color: #051014; }
   .btn-mic.active { background: var(--green); color: #04180c; box-shadow: 0 0 15px rgba(0,230,118,0.4); }
   .btn-rec { background: #262e3d; color: var(--text); }
+  .btn-rec:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-rec.recording { background: var(--red); color: #fff; animation: pulse 1.2s infinite; }
-  .btn-dl { background: #1e293b; color: var(--accent); border: 1px solid var(--accent); display: none; }
+  .btn-dl {
+    background: #1e293b; color: var(--accent); border: 1px solid var(--accent);
+    display: none; text-decoration: none; padding: 10px 15px; border-radius: 8px;
+    font-size: 13px; font-weight: 700;
+  }
   .btn-dl.show { display: inline-flex; }
   @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.65;} }
 
-  .timer { font-family: monospace; font-size: 18px; font-weight: 700; color: var(--amber); padding: 0 8px; }
+  .timer { font-family: monospace; font-size: 18px; font-weight: 700; color: var(--amber); padding: 0 6px; }
 
-  /* Toggle Switch */
-  .switch-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .switch-wrap { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; }
   .toggle {
-    appearance: none; width: 42px; height: 22px; background: #2a3344; border-radius: 20px;
+    appearance: none; width: 40px; height: 21px; background: #2a3344; border-radius: 20px;
     position: relative; cursor: pointer; transition: 0.25s; outline: none;
   }
   .toggle::after {
-    content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    content: ''; position: absolute; width: 15px; height: 15px; border-radius: 50%;
     background: #fff; top: 3px; left: 3px; transition: 0.25s;
   }
   .toggle:checked { background: var(--green); }
-  .toggle:checked::after { left: 23px; }
+  .toggle:checked::after { left: 22px; }
 
-  /* Visualizer & Status */
+  /* Visualizer */
   .vis-box {
     background: #080a0f; border: 1px solid var(--card-border); border-radius: 12px;
-    padding: 10px; margin-bottom: 16px; position: relative;
+    padding: 10px; margin-bottom: 14px;
   }
-  canvas { width: 100%; height: 110px; display: block; border-radius: 6px; }
+  canvas { width: 100%; height: 95px; display: block; border-radius: 6px; }
   .status-bar {
-    display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
-    margin-top: 6px; padding: 0 4px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 11.5px; color: var(--muted);
+    margin-top: 6px; padding: 0 4px; gap: 6px;
   }
 
-  /* Module Cards */
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 16px; }
-  .module {
+  /* 10-Band EQ */
+  .eq-card {
     background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 16px; transition: 0.2s;
+    padding: 14px; margin-bottom: 14px;
   }
-  .module.off { opacity: 0.5; }
   .mod-head {
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 12px;
   }
   .mod-title { font-size: 14px; font-weight: 700; color: var(--accent); }
 
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .preset-btn {
+    background: #1d2432; color: #cbd5e1; padding: 7px 11px; font-size: 11px; border-radius: 6px;
+    border: 1px solid #2d3748;
+  }
+  .preset-btn.highlight { border-color: var(--green); color: var(--green); background: rgba(0,230,118,0.08); }
+
+  .eq-bands {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px;
+  }
+  @media (max-width: 780px) {
+    .eq-bands { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  }
+  .band {
+    background: #0f131b; border: 1px solid #1f2736; border-radius: 10px; padding: 10px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .band.off { opacity: 0.42; }
+  .band-top {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  }
+  .band-freq { font-size: 12px; color: var(--text); font-weight: 700; }
+  .band-toggle {
+    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px;
+    background: var(--green); color: #04180c;
+  }
+  .band.off .band-toggle { background: #334155; color: #94a3b8; }
+
+  .band-val { font-size: 12px; font-weight: 700; color: var(--amber); }
+
+  /* Slider + Plus/Minus Controls */
+  .step-controls {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px;
+  }
+  .step-btn {
+    width: 30px; height: 28px; padding: 0; font-size: 16px; font-weight: 800;
+    background: #1e2736; color: var(--accent); border: 1px solid #2e3b52; border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .step-btn:active { background: var(--accent); color: #051014; }
+
+  @media (min-width: 781px) {
+    .band input[type="range"] {
+      writing-mode: vertical-lr; direction: rtl; height: 105px; width: 22px; margin: 4px 0;
+    }
+  }
+  @media (max-width: 780px) {
+    .band input[type="range"] { width: 100%; accent-color: var(--accent); }
+  }
+
+  /* Modules Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .module {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 14px; transition: 0.2s;
+  }
+  .module.off { opacity: 0.48; }
   .slider-row { margin-bottom: 10px; }
   .slider-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #cbd5e1; }
   input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
-  /* 10-Band EQ */
-  .eq-card {
-    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 16px; margin-bottom: 16px;
-  }
-  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .preset-btn {
-    background: #1d2432; color: #cbd5e1; padding: 6px 12px; font-size: 11px; border-radius: 6px;
-    border: 1px solid #2d3748;
-  }
-  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-  .eq-bands {
-    display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 6px;
-  }
-  @media (max-width: 720px) {
-    .eq-bands { grid-template-columns: repeat(5, 1fr); gap: 12px; }
-  }
-  .band {
-    background: #0f131b; border: 1px solid #1f2736; border-radius: 10px; padding: 10px 6px;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-  }
-  .band.off { opacity: 0.4; }
-  .band-toggle {
-    font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px;
-    background: var(--green); color: #04180c; width: 100%; text-align: center;
-  }
-  .band.off .band-toggle { background: #334155; color: #94a3b8; }
-  .band input[type="range"] {
-    writing-mode: vertical-lr; direction: rtl; height: 110px; width: 22px; margin: 4px 0;
-  }
-  .band-val { font-size: 11px; font-weight: 700; color: var(--amber); }
-  .band-freq { font-size: 11px; color: var(--muted); font-weight: 600; }
-
-  /* Info Footer */
   .guide-box {
     background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 16px; font-size: 13px; color: var(--muted);
+    padding: 14px; font-size: 12.5px; color: var(--muted);
   }
-  .guide-box h3 { color: var(--text); font-size: 15px; margin-bottom: 8px; }
+  .guide-box h3 { color: var(--text); font-size: 14px; margin-bottom: 6px; }
   .guide-box ul { padding-left: 18px; }
   .guide-box li { margin-bottom: 4px; }
 </style>
@@ -148,47 +187,55 @@
 <body>
 
 <header>
-  <span class="badge">LIVE REAL-TIME DSP STUDIO</span>
-  <h1>Vocal & Frequency Recorder</h1>
-  <p>Set exact frequency gain levels, control sibilance with the De-Esser, toggle any band ON/OFF live, and record studio-ready WAV audio.</p>
+  <span class="badge">MIC SELECTOR + PRECISION +/- EQ</span>
+  <h1>Vocal & Tilawat Studio</h1>
+  <p>Choose your exact microphone (even with Bluetooth ON), fine-tune every frequency with + / - buttons, and record clean WAV audio.</p>
 </header>
 
 <div class="container">
 
-  <!-- Transport Bar -->
   <div class="transport">
-    <div class="btn-group">
-      <button id="micBtn" class="btn-mic">1. Start Mic</button>
-      <button id="recBtn" class="btn-rec" disabled>2. Record</button>
-      <a id="dlBtn" class="btn-dl" download="vocal_studio_recording.wav">Download WAV</a>
-      <span id="timer" class="timer">00:00</span>
+    <!-- Microphone Device Selector -->
+    <div class="mic-select-row">
+      <label for="micSelect">Select Mic:</label>
+      <select id="micSelect">
+        <option value="">-- Click "1. Start / Load Mics" first --</option>
+      </select>
+      <button type="button" class="btn-refresh" onclick="loadMicDevices()" title="Refresh Mic List">Refresh List</button>
     </div>
 
-    <div class="btn-group">
-      <label class="switch-wrap">
-        <span>Monitor (Headphones)</span>
-        <input type="checkbox" id="monitorToggle" class="toggle">
-      </label>
-      <label class="switch-wrap" style="margin-left:8px;">
-        <span style="color:var(--accent);">MASTER FX</span>
-        <input type="checkbox" id="masterFxToggle" class="toggle" checked>
-      </label>
+    <div class="controls-row">
+      <div class="btn-group">
+        <button id="micBtn" class="btn-mic">1. Start Mic</button>
+        <button id="recBtn" class="btn-rec" disabled>2. Record</button>
+        <a id="dlBtn" class="btn-dl" download="tilawat_recording.wav">Download WAV</a>
+        <span id="timer" class="timer">00:00</span>
+      </div>
+
+      <div class="btn-group">
+        <label class="switch-wrap">
+          <span>Monitor</span>
+          <input type="checkbox" id="monitorToggle" class="toggle">
+        </label>
+        <label class="switch-wrap" style="margin-left:6px;">
+          <span style="color:var(--accent);">MASTER FX</span>
+          <input type="checkbox" id="masterFxToggle" class="toggle" checked>
+        </label>
+      </div>
     </div>
   </div>
 
-  <!-- Live Spectrum -->
   <div class="vis-box">
     <canvas id="spectrum"></canvas>
     <div class="status-bar">
-      <span id="statusText">Status: Click "Start Mic" to allow microphone access</span>
+      <span id="statusText">Status: Tap "1. Start Mic" to grant permission & list all microphones</span>
       <span id="dbText">Peak: -∞ dB</span>
     </div>
   </div>
 
-  <!-- 10-Band Parametric/Graphic Equalizer -->
   <div class="eq-card" id="eqModule">
     <div class="mod-head">
-      <span class="mod-title">10-Band Real-Time Frequency Equalizer</span>
+      <span class="mod-title">10-Band Frequency Equalizer (+ / - Precision)</span>
       <label class="switch-wrap">
         <span>EQ ON/OFF</span>
         <input type="checkbox" id="eqToggle" class="toggle" checked>
@@ -196,71 +243,86 @@
     </div>
 
     <div class="presets">
-      <button class="preset-btn" onclick="applyPreset([0,0,0,0,0,0,0,0,0,0])">Flat (Reset)</button>
-      <button class="preset-btn" onclick="applyPreset([-8,-4,2,1,-2,0,3,5,4,2])">Crisp Speech / Podcast</button>
-      <button class="preset-btn" onclick="applyPreset([-6,2,4,2,-1,1,3,4,3,2])">Poetry / Warm Vocal</button>
-      <button class="preset-btn" onclick="applyPreset([-12,-10,-4,0,2,4,5,3,0,-4])">Fan & Rumble Cut</button>
+      <button class="preset-btn highlight" onclick="applyPreset([-4, 1, 3, 2, -1, 1, 2.5, 3.5, 3, 2])">Tilawat / Natural</button>
+      <button class="preset-btn" onclick="applyPreset([0,0,0,0,0,0,0,0,0,0])">Flat (Reset 0 dB)</button>
+      <button class="preset-btn" onclick="applyPreset([-8,-4,2,1,-2,0,3,5,4,2])">Crisp Speech / Bayan</button>
+      <button class="preset-btn" onclick="applyPreset([-10,-6,0,0,1,2,3,2,0,-2])">Gentle Fan Cut</button>
     </div>
 
     <div class="eq-bands" id="eqBandsContainer"></div>
   </div>
 
-  <!-- Pre-Gain, De-Esser & Compressor -->
   <div class="grid">
 
-    <!-- Input Gain -->
     <div class="module" id="gainModule">
       <div class="mod-head">
         <span class="mod-title">Input Pre-Gain</span>
         <input type="checkbox" id="gainToggle" class="toggle" checked>
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Mic Boost / Cut</span><span id="gainVal">1.0x (0 dB)</span></div>
-        <input type="range" id="gainSlider" min="0.2" max="3.0" step="0.1" value="1.0">
+        <div class="slider-label"><span>Mic Boost / Cut</span><span id="gainVal">1.2x (+1.6 dB)</span></div>
+        <div class="step-controls">
+          <button type="button" class="step-btn" onclick="stepInput('gainSlider', -0.1)">-</button>
+          <input type="range" id="gainSlider" min="0.2" max="3.5" step="0.1" value="1.2">
+          <button type="button" class="step-btn" onclick="stepInput('gainSlider', 0.1)">+</button>
+        </div>
       </div>
-      <p style="font-size:11px; color:var(--muted);">Adjust raw mic volume before it enters the EQ and De-Esser.</p>
     </div>
 
-    <!-- De-Esser -->
     <div class="module" id="deesserModule">
       <div class="mod-head">
-        <span class="mod-title">Dynamic De-Esser ("S" Cut)</span>
+        <span class="mod-title">Soft De-Esser ("S/ص/س")</span>
         <input type="checkbox" id="deesserToggle" class="toggle" checked>
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Target Frequency</span><span id="deessFreqVal">6500 Hz</span></div>
-        <input type="range" id="deessFreq" min="4000" max="10000" step="250" value="6500">
+        <div class="slider-label"><span>Target Frequency</span><span id="deessFreqVal">6800 Hz</span></div>
+        <div class="step-controls">
+          <button type="button" class="step-btn" onclick="stepInput('deessFreq', -250)">-</button>
+          <input type="range" id="deessFreq" min="4500" max="10000" step="250" value="6800">
+          <button type="button" class="step-btn" onclick="stepInput('deessFreq', 250)">+</button>
+        </div>
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Sibilance Reduction</span><span id="deessCutVal">-6 dB</span></div>
-        <input type="range" id="deessCut" min="-18" max="0" step="1" value="-6">
+        <div class="slider-label"><span>Sibilance Cut</span><span id="deessCutVal">-3 dB</span></div>
+        <div class="step-controls">
+          <button type="button" class="step-btn" onclick="stepInput('deessCut', -1)">-</button>
+          <input type="range" id="deessCut" min="-15" max="0" step="1" value="-3">
+          <button type="button" class="step-btn" onclick="stepInput('deessCut', 1)">+</button>
+        </div>
       </div>
     </div>
 
-    <!-- Compressor -->
-    <div class="module" id="compModule">
+    <div class="module off" id="compModule">
       <div class="mod-head">
-        <span class="mod-title">Vocal Compressor</span>
-        <input type="checkbox" id="compToggle" class="toggle" checked>
+        <span class="mod-title">Gentle Compressor</span>
+        <input type="checkbox" id="compToggle" class="toggle">
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Threshold</span><span id="compThreshVal">-24 dB</span></div>
-        <input type="range" id="compThresh" min="-50" max="0" step="1" value="-24">
+        <div class="slider-label"><span>Threshold</span><span id="compThreshVal">-18 dB</span></div>
+        <div class="step-controls">
+          <button type="button" class="step-btn" onclick="stepInput('compThresh', -1)">-</button>
+          <input type="range" id="compThresh" min="-45" max="0" step="1" value="-18">
+          <button type="button" class="step-btn" onclick="stepInput('compThresh', 1)">+</button>
+        </div>
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Ratio</span><span id="compRatioVal">4:1</span></div>
-        <input type="range" id="compRatio" min="1" max="12" step="0.5" value="4">
+        <div class="slider-label"><span>Ratio</span><span id="compRatioVal">2.5:1</span></div>
+        <div class="step-controls">
+          <button type="button" class="step-btn" onclick="stepInput('compRatio', -0.5)">-</button>
+          <input type="range" id="compRatio" min="1" max="10" step="0.5" value="2.5">
+          <button type="button" class="step-btn" onclick="stepInput('compRatio', 0.5)">+</button>
+        </div>
       </div>
     </div>
 
   </div>
 
   <div class="guide-box">
-    <h3>Quick Studio Tips</h3>
+    <h3>Bluetooth ON Hote Hue Phone Mic Kaise Chunein?</h3>
     <ul>
-      <li><strong>Live Control:</strong> Any slider or ON/OFF switch you change during recording is baked directly into the final WAV file.</li>
-      <li><strong>Avoid Echo/Feedback:</strong> Keep <em>Monitor (Headphones)</em> OFF unless you are wearing wired earphones.</li>
-      <li><strong>De-Esser:</strong> Reduces harsh "S", "Sh", and "Ch" sounds between 5kHz and 8kHz without dulling your voice.</li>
+      <li>Pehle <strong>1. Start Mic</strong> par tap karein taake browser saare microphones ke naam padh sake.</li>
+      <li>Upar <strong>Select Mic</strong> dropdown kholein—wahan aapko <em>Speakerphone / Built-in Mic (Bottom)</em>, <em>Wired Headset</em>, aur <em>Bluetooth</em> alag-alag dikhenge.</li>
+      <li>Bluetooth ke bajaye <strong>Built-in Mic</strong> ya <strong>Wired Mic</strong> select karte hi recording turant us mic par switch ho jayegi aur awaz dabegi nahi.</li>
     </ul>
   </div>
 
@@ -268,29 +330,86 @@
 
 <script>
 const FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
-const LABELS = ['32Hz','64Hz','125Hz','250Hz','500Hz','1kHz','2kHz','4kHz','8kHz','16kHz'];
+const LABELS = ['32 Hz','64 Hz','125 Hz','250 Hz','500 Hz','1 kHz','2 kHz','4 kHz','8 kHz','16 kHz'];
 
-let audioCtx, micStream, sourceNode, preGainNode, deesserFilter, compressorNode, monitorGain, analyser, destNode;
+let audioCtx, micStream, sourceNode, preGainNode, deesserFilter, compressorNode, monitorGain, analyser;
 let eqFilters = [];
 let bandEnabled = new Array(10).fill(true);
 let bandGains = new Array(10).fill(0);
 
 let isRecording = false, recordedBuffers = [], scriptProcessor, recStartTime, timerInterval;
 
-// Build EQ UI
+// Build 10-Band EQ with + and - buttons
 const eqContainer = document.getElementById('eqBandsContainer');
 FREQS.forEach((freq, i) => {
   const div = document.createElement('div');
   div.className = 'band';
   div.id = `band-${i}`;
   div.innerHTML = `
-    <button type="button" class="band-toggle" id="btoggle-${i}" onclick="toggleBand(${i})">ON</button>
-    <span class="band-val" id="bval-${i}">0 dB</span>
-    <input type="range" id="bslider-${i}" min="-15" max="15" step="0.5" value="0" oninput="updateBandGain(${i}, this.value)">
-    <span class="band-freq">${LABELS[i]}</span>
+    <div class="band-top">
+      <span class="band-freq">${LABELS[i]}</span>
+      <button type="button" class="band-toggle" id="btoggle-${i}" onclick="toggleBand(${i})">ON</button>
+    </div>
+    <span class="band-val" id="bval-${i}">0.0 dB</span>
+    <div class="step-controls">
+      <button type="button" class="step-btn" onclick="stepBand(${i}, -0.5)">-</button>
+      <input type="range" id="bslider-${i}" min="-15" max="15" step="0.5" value="0" oninput="updateBandGain(${i}, this.value)">
+      <button type="button" class="step-btn" onclick="stepBand(${i}, 0.5)">+</button>
+    </div>
   `;
   eqContainer.appendChild(div);
 });
+
+function stepBand(i, delta) {
+  const slider = document.getElementById(`bslider-${i}`);
+  let next = parseFloat(slider.value) + delta;
+  next = Math.max(-15, Math.min(15, next));
+  slider.value = next;
+  updateBandGain(i, next);
+}
+
+function stepInput(id, delta) {
+  const el = document.getElementById(id);
+  const min = parseFloat(el.min);
+  const max = parseFloat(el.max);
+  let next = parseFloat(el.value) + delta;
+  next = Math.round(Math.max(min, Math.min(max, next)) * 100) / 100;
+  el.value = next;
+  el.dispatchEvent(new Event('input'));
+}
+
+async function loadMicDevices() {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const audioInputs = devices.filter(d => d.kind === 'audioinput');
+    const select = document.getElementById('micSelect');
+    const currentVal = select.value;
+    select.innerHTML = '';
+
+    if (audioInputs.length === 0) {
+      select.innerHTML = '<option value="">No microphones detected</option>';
+      return;
+    }
+
+    audioInputs.forEach((device, index) => {
+      const opt = document.createElement('option');
+      opt.value = device.deviceId;
+      let label = device.label || `Microphone ${index + 1}`;
+      // Add helpful hint if label is generic
+      if (label.toLowerCase().includes('speakerphone') || label.toLowerCase().includes('default')) {
+        label += ' (Phone Mic)';
+      }
+      opt.textContent = label;
+      select.appendChild(opt);
+    });
+
+    if (currentVal && [...select.options].some(o => o.value === currentVal)) {
+      select.value = currentVal;
+    }
+  } catch (e) {
+    console.error('Device list error:', e);
+  }
+}
 
 function updateRouting() {
   if (!audioCtx || !sourceNode) return;
@@ -305,19 +424,15 @@ function updateRouting() {
   document.getElementById('deesserModule').classList.toggle('off', !deessOn);
   document.getElementById('compModule').classList.toggle('off', !compOn);
 
-  // Pre-gain
   preGainNode.gain.value = gainOn ? parseFloat(document.getElementById('gainSlider').value) : 1.0;
 
-  // EQ bands
   eqFilters.forEach((f, i) => {
     f.gain.value = (eqOn && bandEnabled[i]) ? bandGains[i] : 0;
   });
 
-  // De-Esser
   deesserFilter.frequency.value = parseFloat(document.getElementById('deessFreq').value);
   deesserFilter.gain.value = deessOn ? parseFloat(document.getElementById('deessCut').value) : 0;
 
-  // Compressor
   if (compOn) {
     compressorNode.threshold.value = parseFloat(document.getElementById('compThresh').value);
     compressorNode.ratio.value = parseFloat(document.getElementById('compRatio').value);
@@ -326,7 +441,6 @@ function updateRouting() {
     compressorNode.ratio.value = 1;
   }
 
-  // Monitor
   monitorGain.gain.value = document.getElementById('monitorToggle').checked ? 0.9 : 0;
 }
 
@@ -340,8 +454,9 @@ function toggleBand(i) {
 }
 
 function updateBandGain(i, val) {
-  bandGains[i] = parseFloat(val);
-  document.getElementById(`bval-${i}`).textContent = `${val > 0 ? '+' : ''}${val} dB`;
+  const num = parseFloat(val);
+  bandGains[i] = num;
+  document.getElementById(`bval-${i}`).textContent = `${num > 0 ? '+' : ''}${num.toFixed(1)} dB`;
   updateRouting();
 }
 
@@ -352,14 +467,13 @@ function applyPreset(arr) {
   });
 }
 
-// Listeners
 ['masterFxToggle','eqToggle','gainToggle','deesserToggle','compToggle','monitorToggle'].forEach(id => {
   document.getElementById(id).addEventListener('change', updateRouting);
 });
 document.getElementById('gainSlider').addEventListener('input', e => {
   const v = parseFloat(e.target.value);
   const db = (20 * Math.log10(v)).toFixed(1);
-  document.getElementById('gainVal').textContent = `${v.toFixed(1)}x (${db} dB)`;
+  document.getElementById('gainVal').textContent = `${v.toFixed(1)}x (${db >= 0 ? '+' : ''}${db} dB)`;
   updateRouting();
 });
 document.getElementById('deessFreq').addEventListener('input', e => {
@@ -379,77 +493,123 @@ document.getElementById('compRatio').addEventListener('input', e => {
   updateRouting();
 });
 
-// Start Microphone
-document.getElementById('micBtn').addEventListener('click', async () => {
+async function startSelectedMic(selectedDeviceId = '') {
   try {
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+    }
+
     if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)({
+        sampleRate: 48000,
+        latencyHint: 'playback'
+      });
     }
     if (audioCtx.state === 'suspended') await audioCtx.resume();
 
-    micStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    });
-
-    sourceNode = audioCtx.createMediaStreamSource(micStream);
-    preGainNode = audioCtx.createGain();
-
-    eqFilters = FREQS.map((freq, idx) => {
-      const f = audioCtx.createBiquadFilter();
-      f.type = idx === 0 ? 'lowshelf' : (idx === FREQS.length - 1 ? 'highshelf' : 'peaking');
-      f.frequency.value = freq;
-      f.Q.value = 1.4;
-      return f;
-    });
-
-    deesserFilter = audioCtx.createBiquadFilter();
-    deesserFilter.type = 'peaking';
-    deesserFilter.Q.value = 3.0;
-
-    compressorNode = audioCtx.createDynamicsCompressor();
-    compressorNode.knee.value = 12;
-    compressorNode.attack.value = 0.005;
-    compressorNode.release.value = 0.15;
-
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 256;
-
-    monitorGain = audioCtx.createGain();
-    monitorGain.gain.value = 0;
-
-    // Chain: Mic -> PreGain -> EQ[0..9] -> DeEsser -> Compressor -> Analyser
-    let current = sourceNode.connect(preGainNode);
-    eqFilters.forEach(f => { current = current.connect(f); });
-    current = current.connect(deesserFilter).connect(compressorNode).connect(analyser);
-
-    // Monitor output
-    analyser.connect(monitorGain).connect(audioCtx.destination);
-
-    // Recorder tap
-    scriptProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
-    analyser.connect(scriptProcessor);
-    scriptProcessor.connect(audioCtx.destination);
-    scriptProcessor.onaudioprocess = (e) => {
-      if (!isRecording) return;
-      const input = e.inputBuffer.getChannelData(0);
-      recordedBuffers.push(new Float32Array(input));
+    const audioConstraints = {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      googEchoCancellation: false,
+      googAutoGainControl: false,
+      googNoiseSuppression: false,
+      googHighpassFilter: false,
+      channelCount: 1,
+      sampleRate: 48000
     };
 
+    if (selectedDeviceId) {
+      audioConstraints.deviceId = { exact: selectedDeviceId };
+    }
+
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+
+    // Populate dropdown with real device labels now that permission is granted
+    await loadMicDevices();
+    const activeTrack = micStream.getAudioTracks()[0];
+    const activeSettings = activeTrack.getSettings();
+    if (activeSettings.deviceId) {
+      document.getElementById('micSelect').value = activeSettings.deviceId;
+    }
+
+    if (sourceNode) sourceNode.disconnect();
+    sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+    if (!preGainNode) {
+      preGainNode = audioCtx.createGain();
+      eqFilters = FREQS.map((freq, idx) => {
+        const f = audioCtx.createBiquadFilter();
+        f.type = idx === 0 ? 'lowshelf' : (idx === FREQS.length - 1 ? 'highshelf' : 'peaking');
+        f.frequency.value = freq;
+        f.Q.value = 1.2;
+        return f;
+      });
+
+      deesserFilter = audioCtx.createBiquadFilter();
+      deesserFilter.type = 'peaking';
+      deesserFilter.Q.value = 2.5;
+
+      compressorNode = audioCtx.createDynamicsCompressor();
+      compressorNode.knee.value = 18;
+      compressorNode.attack.value = 0.015;
+      compressorNode.release.value = 0.25;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      monitorGain = audioCtx.createGain();
+      monitorGain.gain.value = 0;
+
+      let current = preGainNode;
+      eqFilters.forEach(f => { current = current.connect(f); });
+      current = current.connect(deesserFilter).connect(compressorNode).connect(analyser);
+
+      analyser.connect(monitorGain).connect(audioCtx.destination);
+
+      scriptProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+      analyser.connect(scriptProcessor);
+      scriptProcessor.connect(audioCtx.destination);
+      scriptProcessor.onaudioprocess = (e) => {
+        if (!isRecording) return;
+        const input = e.inputBuffer.getChannelData(0);
+        recordedBuffers.push(new Float32Array(input));
+      };
+
+      drawSpectrum();
+    }
+
+    sourceNode.connect(preGainNode);
     updateRouting();
-    drawSpectrum();
 
     const micBtn = document.getElementById('micBtn');
     micBtn.textContent = 'Mic Active';
     micBtn.classList.add('active');
     document.getElementById('recBtn').disabled = false;
-    document.getElementById('statusText').textContent = `Status: Live (${audioCtx.sampleRate} Hz)`;
+    document.getElementById('statusText').textContent = `Active: ${activeTrack.label || 'Mic'} (${audioCtx.sampleRate} Hz)`;
   } catch (err) {
     document.getElementById('statusText').textContent = `Error: ${err.message}`;
-    alert('Microphone access failed: ' + err.message);
+    alert('Microphone error: ' + err.message);
+  }
+}
+
+document.getElementById('micBtn').addEventListener('click', () => {
+  const chosenId = document.getElementById('micSelect').value;
+  startSelectedMic(chosenId);
+});
+
+// Immediately switch mic when user changes dropdown
+document.getElementById('micSelect').addEventListener('change', (e) => {
+  if (e.target.value) {
+    startSelectedMic(e.target.value);
   }
 });
 
-// Record & Stop
+// Auto-update list if Bluetooth or wired mic is plugged/unplugged
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', loadMicDevices);
+}
+
 document.getElementById('recBtn').addEventListener('click', () => {
   const recBtn = document.getElementById('recBtn');
   const dlBtn = document.getElementById('dlBtn');
@@ -475,13 +635,12 @@ document.getElementById('recBtn').addEventListener('click', () => {
 
     const wavBlob = exportWAV(recordedBuffers, audioCtx.sampleRate);
     dlBtn.href = URL.createObjectURL(wavBlob);
-    dlBtn.download = `Vocal_Studio_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.wav`;
+    dlBtn.download = `Tilawat_Studio_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.wav`;
     dlBtn.classList.add('show');
-    document.getElementById('statusText').textContent = 'Status: Recording ready to download!';
+    document.getElementById('statusText').textContent = 'Status: Clean WAV ready to download!';
   }
 });
 
-// Visualizer
 function drawSpectrum() {
   const canvas = document.getElementById('spectrum');
   const ctx = canvas.getContext('2d');
@@ -500,7 +659,7 @@ function drawSpectrum() {
       const v = data[i];
       if (v > maxVal) maxVal = v;
       const h = (v / 255) * canvas.height;
-      ctx.fillStyle = `hsl(${185 + (v / 255) * 60}, 95%, 55%)`;
+      ctx.fillStyle = `hsl(${155 + (v / 255) * 60}, 95%, 52%)`;
       ctx.fillRect(x, canvas.height - h, barW - 1, h);
       x += barW;
     }
@@ -510,7 +669,6 @@ function drawSpectrum() {
   render();
 }
 
-// WAV Encoder
 function exportWAV(buffers, sampleRate) {
   const totalLen = buffers.reduce((acc, b) => acc + b.length, 0);
   const samples = new Float32Array(totalLen);
